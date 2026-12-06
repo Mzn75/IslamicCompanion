@@ -1,560 +1,322 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap');
-
-* {
-    box-sizing: border-box;
-}
-
+/* Islamic Companion: design system. Fonts are loaded in _Layout.cshtml.
+   Every colour is a token, so the "besso" override in _Layout re-themes the whole app. */
 :root {
-    --primary-dark: #0d3829;
-    --primary-main: #185a44;
-    --primary-light: #2c8567;
-    --accent-gold: #d4af37;
-    --accent-gold-hover: #b89524;
-    --bg-cream: #f9f7f2;
+    /* Original token names (kept so older inline styles still work) */
+    --primary-dark: #0b2e25;
+    --primary-main: #14614a;
+    --primary-light: #3a9a78;
+    --accent-gold: #c9a24b;
+    --accent-gold-hover: #a9852f;
+    --bg-cream: #f2f5f1;
     --surface-white: #ffffff;
-    --text-dark: #1e293b;
-    --text-muted: #64748b;
-    --border-color: #e2e8f0;
-    --font-ui: 'Outfit', sans-serif;
-    --font-arabic: 'Amiri', serif;
+    --text-dark: #16241f;
+    --text-muted: #5b6b64;
+    --border-color: #dde5e0;
+    /* New tokens: what sits on top of each colour */
+    --on-primary: #ffffff;
+    --on-hero: #ffffff;
+    --heading: #0b2e25;
+    --link: #14614a;
+    --tint: #e6efea;
+    --danger: #c0392b;
+    --hero-bg: linear-gradient(165deg, #0b2e25 0%, #14614a 100%);
+    --nav-bg: #0b2e25;
+    --on-nav: rgba(255, 255, 255, .82);
+    --nav-accent: #e3c27a;
+    --font-ui: 'Readex Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-arabic: 'Amiri', 'Noto Naskh Arabic', serif;
+    --r-card: 20px;
+    --r-control: 12px;
+    --shadow: 0 1px 2px rgba(11, 46, 37, .06), 0 8px 24px -12px rgba(11, 46, 37, .18);
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-    background-color: var(--bg-cream);
-    font-family: var(--font-ui);
-    color: var(--text-dark);
     margin: 0;
-    padding: 0;
+    background: var(--bg-cream);
+    color: var(--text-dark);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.6;
 }
+body.no-scroll { overflow: hidden; }
+h1, h2, h3, h4 { color: var(--heading); line-height: 1.25; margin: 0 0 .5rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 6px; }
+bdi { unicode-bidi: isolate; }
 
-/* =========================================
-   1. Sidebar & App Layout
-========================================= */
-
-.app-wrapper {
-    padding-left: 250px; /* The physical wall preventing overlap */
-    width: 100%;
-    min-height: 100vh;
-}
+/* ---------- App shell ---------- */
+.app-wrapper { padding-inline-start: 268px; min-height: 100vh; }
+main { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
 
 .sidebar-nav {
-    width: 300px;
-    background: var(--primary-dark);
-    color: white;
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    padding: 2rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    z-index: 1000;
-    transition: transform 0.3s ease;
-    border-right: 2px solid var(--accent-gold);
-    overflow-y:auto;
+    position: fixed; inset-block: 0; inset-inline-start: 0; width: 268px;
+    background: var(--nav-bg); color: var(--on-nav);
+    display: flex; flex-direction: column; gap: 1.5rem;
+    padding: 1.75rem 1rem 1.25rem; z-index: 50; overflow-y: auto;
 }
-
 .sidebar-brand {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--accent-gold);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top:2rem;
-    padding-bottom:2.75rem;
-    border-bottom: 2px dashed var(--accent-gold);
-    width:90%;
+    display: flex; align-items: center; gap: .6rem;
+    font-family: var(--font-arabic); font-size: 1.6rem; font-weight: 700;
+    color: var(--nav-accent); padding-inline: .75rem;
 }
-
-.sidebar-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
+.sidebar-links { display: flex; flex-direction: column; gap: .25rem; flex: 1; }
 .sidebar-link {
-    color: rgba(255, 255, 255, 0.8) !important;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.05rem;
-    padding: 1.25rem 1rem;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    display: flex; align-items: center; gap: .85rem; min-height: 48px;
+    padding: .5rem .85rem; border-radius: var(--r-control);
+    color: var(--on-nav) !important; text-decoration: none; font-weight: 500;
+    transition: background .2s, color .2s;
 }
-
-    .sidebar-link:hover, .sidebar-link.active {
-        background: rgba(212, 175, 55, 0.15);
-        color: var(--accent-gold) !important;
-    }
-    .sidebar-link .icon {
-        font-size: 1.3rem;
-        opacity: 0.9;
-    }
-
-.mobile-header {
-    display: none;
-    background: var(--primary-dark);
-    color: white;
-    padding: 1rem 1.5rem;
-    align-items: center;
-    gap: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 999;
-    border-bottom: 2px solid var(--accent-gold);
+.sidebar-link .icon { width: 1.5rem; text-align: center; font-size: 1.15rem; }
+.sidebar-link:hover { background: rgba(255, 255, 255, .08); }
+.sidebar-link.active { background: rgba(255, 255, 255, .14); color: var(--nav-accent) !important; font-weight: 600; }
+.sidebar-spacer { flex: 1; }
+.sidebar-user { padding: .75rem; font-size: .9rem; }
+.sidebar-user strong { display: block; color: var(--nav-accent); font-size: 1rem; }
+.sidebar-footer { text-align: center; font-size: .8rem; opacity: .75; padding-top: .75rem; }
+.dev-by { color: inherit; text-decoration: none; font-weight: 600; }
+.lang-btn {
+    background: transparent; color: inherit; border: 1px solid currentColor; opacity: .85;
+    border-radius: 99px; padding: .4rem .9rem; min-height: 40px; font: inherit; font-size: .85rem; cursor: pointer;
 }
+.lang-btn:hover { opacity: 1; }
 
-.menu-btn {
-    background: transparent;
-    border: none;
-    color: var(--accent-gold);
-    font-size: 1.8rem;
-    cursor: pointer;
-    padding: 0;
-}
-
-.mobile-brand {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--accent-gold);
-}
-
-.sidebar-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 998;
-}
-
-/* Page Headers */
-.dashboard-header {
-    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
-    color: white;
-    padding: 3rem 1.5rem 2rem 1.5rem;
-    border-bottom: 4px solid var(--accent-gold);
-    text-align: center;
-}
-
-    .dashboard-header h1 {
-        margin: 0;
-        font-size: 2.2rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-    }
-
-    .dashboard-header .hijri-badge {
-        display: inline-block;
-        margin-top: 0.5rem;
-        background: rgba(212, 175, 55, 0.2);
-        border: 1px solid var(--accent-gold);
-        color: var(--accent-gold);
-        padding: 0.35rem 1rem;
-        border-radius: 20px;
-        font-size: 0.95rem;
-        font-weight: 600;
-    }
-
-/* =========================================
-   2. Layout Grids
-========================================= */
-
-.dashboard-layout {
-    display: grid;
-    grid-template-columns: 1fr 380px;
-    gap: 2rem;
-    max-width: 1300px;
-    margin: 2rem auto;
-    padding: 0 1.5rem;
-    align-items: start;
-}
-
-.adhkar-layout {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    max-width: 1300px;
-    margin: 2rem auto;
-    padding: 0 1.5rem;
-}
-
-.main-column, .sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-/* =========================================
-   3. Cards & Components
-========================================= */
-
-.islamic-card {
-    background: var(--surface-white);
-    border-radius: 16px;
-    padding: 1.75rem;
-    box-shadow: 0 4px 20px rgba(13, 56, 41, 0.06);
-    border: 1px solid rgba(0, 0, 0, 0.04);
-    border-top: 4px solid var(--primary-main);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-    .islamic-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(13, 56, 41, 0.1);
-    }
-
-.card-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--primary-dark);
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-/* Next Prayer Spotlight Card */
-.next-prayer-card {
-    background: linear-gradient(135deg, var(--primary-main), var(--primary-dark));
-    color: white;
-    border-top: 4px solid var(--accent-gold);
-    text-align: center;
-}
-
-    .next-prayer-card .card-title {
-        color: var(--accent-gold);
-        justify-content: center;
-    }
-
-.next-prayer-name {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0.5rem 0;
-}
-
-.next-prayer-time {
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: var(--accent-gold);
-    font-family: monospace;
-    letter-spacing: 1px;
-}
-
-/* Prayer Schedule Table */
-.prayer-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.prayer-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
-    background-color: var(--bg-cream);
-    font-weight: 600;
-}
-
-    .prayer-row.active {
-        background-color: var(--primary-main);
-        color: white;
-    }
-
-/* Quran & Adhkar Texts */
-.arabic-text {
-    font-family: var(--font-arabic);
-    font-size: 2.2rem;
-    color: var(--primary-dark);
-    direction: rtl;
-    text-align: right;
-    line-height: 2.1;
-    margin: 1rem 0;
-    padding: 1rem;
-    background: var(--bg-cream);
-    border-radius: 12px;
-    border-right: 4px solid var(--accent-gold);
-}
-
-.verse-translation {
-    font-size: 1.05rem;
-    color: var(--text-dark);
-    line-height: 1.6;
-    margin-top: 1rem;
-    font-style: italic;
-}
-
-.verse-ref {
-    display: inline-block;
-    margin-top: 0.75rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--primary-light);
-    text-transform: uppercase;
-}
-
-/* Dhikr Counter Widget */
-.dhikr-container {
-    text-align: center;
-}
-
-.dhikr-counter-btn {
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary-main), var(--primary-dark));
-    color: var(--accent-gold);
-    border: 3px solid var(--accent-gold);
-    font-size: 2rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(24, 90, 68, 0.3);
-    transition: transform 0.1s ease, background 0.2s ease;
-    margin: 1rem auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-    .dhikr-counter-btn:active {
-        transform: scale(0.92);
-    }
-
-.counter-reset {
-    background: transparent;
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
-    padding: 0.4rem 1rem;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
-}
-
-    .counter-reset:hover {
-        background: #f1f5f9;
-    }
-
-/* 1. When the user hovers their mouse over the textbox */
-input:hover {
-    background-color: #fdfbf7; /* Very light cream */
-    transition: background-color 0.3s ease; /* Makes the color change smooth */
-}
-
-/* 2. When the user clicks inside to type */
-input:focus {
-    background-color: #fef8e7; /* Warmer cream when active */
-    outline: none; /* Removes the ugly default browser blue glow */
-    border-color: var(--accent-gold); /* Changes border to your gold color */
-    box-shadow: 0 0 5px rgba(212, 175, 55, 0.3); /* Adds a soft gold glow */
-    transition: all 0.3s ease;
-}
-
-/* =========================================
-   4. Responsive Media Queries
-========================================= */
-
-/* Tablet & Landscape Phone Adjustments (Sidebar Layout) */
-@media (max-width: 992px) {
-    .dashboard-layout {
-        grid-template-columns: 1fr; /* Stacks the main column */
-    }
-
-    /* Move the sidebar hiding logic up here to catch landscape phones */
+/* Mobile: top bar + bottom tab bar */
+.mobile-header, .tabbar { display: none; }
+@media (max-width: 899px) {
+    .sidebar-nav { display: none; }
+    .app-wrapper { padding-inline-start: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    main { padding: 1.25rem 1rem 2rem; }
     .mobile-header {
-        display: flex;
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+        position: sticky; top: 0; z-index: 40; padding: .6rem 1rem;
+        background: var(--nav-bg); color: var(--on-nav);
     }
-
-    .sidebar-nav {
-        transform: translateX(-100%);
+    .mobile-brand { font-family: var(--font-arabic); font-size: 1.35rem; font-weight: 700; color: var(--nav-accent); }
+    .tabbar {
+        display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
+        background: var(--surface-white); border-top: 1px solid var(--border-color);
+        padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom));
     }
-
-        .sidebar-nav.open {
-            transform: translateX(0);
-        }
-
-    .app-wrapper {
-        padding-left: 0; /* Let content take full width */
+    .tabbar a {
+        flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem;
+        min-height: 56px; justify-content: center; text-decoration: none;
+        color: var(--text-muted); font-size: .7rem; font-weight: 500;
     }
-
-    .sidebar-overlay.show {
-        display: block;
-    }
+    .tabbar .icon { font-size: 1.25rem; padding: .1rem 1rem; border-radius: 99px; transition: background .2s; }
+    .tabbar a.active { color: var(--link); font-weight: 600; }
+    .tabbar a.active .icon { background: var(--tint); }
 }
 
-/* Portrait Mobile Phone Adjustments (Text & Padding Only) */
-@media (max-width: 768px) {
+/* ---------- Page header ---------- */
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.5rem; }
+.page-head h1 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem); margin: 0; font-weight: 600; }
+.hijri-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--tint); color: var(--heading); font-weight: 500; font-size: .9rem;
+    padding: .4rem 1rem; border-radius: 99px;
+}
+/* Legacy full-width header, still used by Adhkar/Login/Register */
+.dashboard-header {
+    background: var(--hero-bg); color: var(--on-hero); text-align: center;
+    padding: 2.5rem 1.25rem 2rem; border-radius: 0 0 var(--r-card) var(--r-card);
+}
+.dashboard-header h1 { color: inherit; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); margin: 0; font-weight: 600; }
 
-    /* Reduce header padding and title size */
-    .dashboard-header {
-        padding: 2rem 1rem 1.5rem 1rem;
-    }
+/* ---------- Grids ---------- */
+.dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.5rem; align-items: start; }
+.adhkar-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+.main-column, .sidebar { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+@media (max-width: 999px) { .dashboard-layout { grid-template-columns: 1fr; } }
 
-        .dashboard-header h1 {
-            font-size: 1.75rem;
-        }
+/* ---------- Cards ---------- */
+.islamic-card {
+    background: var(--surface-white); border: 1px solid var(--border-color);
+    border-radius: var(--r-card); padding: 1.5rem; box-shadow: var(--shadow);
+}
+.card-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: 1.1rem; font-weight: 600; color: var(--heading); margin: 0 0 1rem; }
+.state-card { text-align: center; padding: 3rem 1.5rem; max-width: 520px; margin: 3rem auto; }
 
-    /* Scale down typography */
-    .next-prayer-time {
-        font-size: 2.2rem;
-    }
-
-    .arabic-text {
-        font-size: 1.6rem;
-        line-height: 1.8;
-    }
-
-    /* Reduce padding inside the cards */
-    .islamic-card {
-        padding: 1.25rem;
-    }
+/* Next prayer hero: the one memorable moment */
+.next-prayer-card {
+    position: relative; overflow: hidden; border: 0;
+    background: var(--hero-bg); color: var(--on-hero);
+    padding: 2rem 1.75rem 2.25rem;
+}
+.next-prayer-card::after { /* crescent */
+    content: ""; position: absolute; inset-block-start: -28px; inset-inline-end: -28px;
+    width: 150px; height: 150px; border-radius: 50%;
+    box-shadow: inset -34px 0 0 0 rgba(255, 255, 255, .16); pointer-events: none;
+}
+[dir="rtl"] .next-prayer-card::after { box-shadow: inset 34px 0 0 0 rgba(255, 255, 255, .16); }
+.next-prayer-card .card-title { color: inherit; opacity: .85; font-size: .95rem; font-weight: 500; }
+.next-prayer-name { font-family: var(--font-arabic); font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.1; }
+.next-prayer-time {
+    font-size: clamp(3.75rem, 2.5rem + 6vw, 6.25rem); font-weight: 300; line-height: 1.05;
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; direction: ltr; text-align: start;
+}
+.next-prayer-remaining {
+    display: inline-block; margin-top: .75rem; padding: .35rem .95rem; border-radius: 99px;
+    background: rgba(255, 255, 255, .18); font-size: .95rem; font-weight: 500;
 }
 
-/* Container for the label and input */
-.islamic-input-wrapper {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 1rem;
-    font-family: var(--font-ui);
+/* Prayer schedule */
+.prayer-list { display: flex; flex-direction: column; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.prayer-row {
+    display: flex; justify-content: space-between; align-items: center; min-height: 52px;
+    padding: .5rem 1rem; border-radius: var(--r-control); font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
+.prayer-row span:last-child { direction: ltr; }
+.prayer-row.minor { color: var(--text-muted); font-weight: 400; font-size: .92rem; min-height: 40px; }
+.prayer-row.active { background: var(--primary-main); color: var(--on-primary); font-weight: 600; }
 
-/* The Label */
-.islamic-input-label {
-    color: var(--primary-main);
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    font-size: 0.95rem;
+/* Arabic text */
+.arabic-text {
+    font-family: var(--font-arabic); font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem);
+    color: var(--heading); direction: rtl; text-align: right; line-height: 2.1;
+    margin: 0 0 1rem; padding: 1.25rem 1.5rem; background: var(--tint);
+    border-radius: var(--r-control); border-inline-end: 4px solid var(--accent-gold);
 }
+.verse-ref { font-size: .9rem; color: var(--text-muted); font-weight: 500; }
 
-/* The Textbox itself */
-.islamic-textbox {
-    background-color: var(--surface-white);
-    border: 2px solid var(--border-color);
-    color: var(--text-dark);
-    font-family: var(--font-ui);
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    outline: none;
-    width: 100%;
+/* Tasks */
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task-item { display: flex; align-items: center; gap: .85rem; min-height: 52px; border-bottom: 1px solid var(--border-color); }
+.task-item:last-child { border-bottom: 0; }
+.task-item input { width: 24px; height: 24px; flex: none; accent-color: var(--primary-main); cursor: pointer; margin: 0; }
+.task-item label { flex: 1; padding-block: .75rem; cursor: pointer; font-size: 1.05rem; }
+.task-item input:checked + label { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Dhikr counter */
+.dhikr-container { text-align: center; }
+.dhikr-counter-btn {
+    width: 132px; height: 132px; border-radius: 50%; margin: 1rem auto;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary-main); color: var(--on-primary);
+    border: 6px solid var(--tint); outline: 2px solid var(--accent-gold); outline-offset: 0;
+    font: 600 2.5rem var(--font-ui); cursor: pointer; touch-action: manipulation;
+    transition: transform .12s ease;
 }
+.dhikr-counter-btn:active { transform: scale(.94); }
 
-    .islamic-textbox::placeholder {
-        color: var(--text-muted);
-    }
-
-    .islamic-textbox:hover {
-        border-color: var(--primary-light);
-    }
-
-    .islamic-textbox:focus {
-        border-color: var(--primary-main);
-        /* Creates a soft green glow using your primary color with low opacity */
-        box-shadow: 0 0 0 4px rgba(24, 90, 68, 0.15);
-    }
-
-/* The Standalone Button */
-.islamic-btn {
-    background-color: var(--primary-main);
-    color: var(--surface-white);
-    border: 2px solid var(--primary-main);
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px; /* Restores corners on all sides */
-    font-family: var(--font-ui);
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    outline: none;
-    white-space: nowrap; /* Prevents the text from wrapping */
+/* ---------- Controls ---------- */
+input, button, select, textarea { font-family: var(--font-ui); }
+.islamic-textbox, input[type=text], input[type=password] {
+    min-height: 48px; border: 1.5px solid var(--border-color); border-radius: var(--r-control);
+    padding: .65rem 1rem; font-size: 1rem; background: var(--surface-white); color: var(--text-dark);
+    transition: border-color .2s, box-shadow .2s;
 }
+.islamic-textbox { width: 100%; }
+.islamic-textbox:hover, input[type=text]:hover, input[type=password]:hover { border-color: var(--primary-light); }
+.islamic-textbox:focus, input[type=text]:focus, input[type=password]:focus {
+    outline: none; border-color: var(--link); box-shadow: 0 0 0 4px color-mix(in srgb, var(--link) 18%, transparent);
+}
+::placeholder { color: var(--text-muted); opacity: .8; }
+.islamic-input-wrapper { display: flex; flex-direction: column; margin-bottom: 1rem; }
+.islamic-input-label { color: var(--heading); font-weight: 500; margin-bottom: .4rem; font-size: .95rem; }
 
-    .islamic-btn:hover,
-    .islamic-btn:focus {
-        background-color: var(--primary-dark);
-        border-color: var(--primary-dark);
-        transform: translateY(-1px); /* Slight lift effect */
-    }
-
-/* Base shape for list buttons */
+.islamic-btn, button[type=submit] {
+    min-height: 48px; padding: .65rem 1.4rem; border: 0; border-radius: var(--r-control);
+    background: var(--primary-main); color: var(--on-primary); font-weight: 600; font-size: 1rem;
+    cursor: pointer; white-space: nowrap; transition: filter .2s, transform .1s;
+}
+.islamic-btn:hover, button[type=submit]:hover { filter: brightness(.94); }
+.islamic-btn:active, button[type=submit]:active { transform: scale(.98); }
+.counter-reset {
+    min-height: 40px; padding: .35rem 1rem; border-radius: 99px; cursor: pointer;
+    background: transparent; border: 1px solid var(--border-color); color: var(--text-dark); font-size: .85rem;
+}
+.counter-reset:hover { background: var(--tint); }
 .islamic-action-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%; /* Makes them perfectly round */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 1.1rem;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-    padding: 0;
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid var(--border-color); cursor: pointer; padding: 0; font-size: 1.1rem; transition: background .2s, color .2s;
 }
-
-/* The Accept Checkmark */
-.btn-accept {
-    background-color: rgba(24, 90, 68, 0.1); /* A very faint version of your green */
-    color: var(--primary-main);
-    border: 1px solid rgba(24, 90, 68, 0.2);
-}
-
-    .btn-accept:hover {
-        background-color: var(--primary-main);
-        color: var(--surface-white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 6px rgba(24, 90, 68, 0.2);
-    }
-
-/* The Decline/Remove X */
-.btn-decline {
-    background-color: var(--bg-cream);
-    color: var(--text-muted);
-    border: 1px solid var(--border-color);
-}
-
-    .btn-decline:hover {
-        background-color: #ef4444; /* A soft modern red */
-        color: var(--surface-white);
-        border-color: #ef4444;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
-    }
-
-/* Custom Remove Friend Button */
+.btn-accept { background: var(--tint); color: var(--link); }
+.btn-accept:hover { background: var(--primary-main); color: var(--on-primary); }
+.btn-decline { background: var(--surface-white); color: var(--text-muted); }
+.btn-decline:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
 .islamic-btn-remove {
-    width: 100%; /* Replaces w-100 */
-    background-color: transparent;
-    color: #ef4444; /* Soft modern red */
-    border: 2px solid #ef4444;
-    padding: 0.5rem 1rem; /* Replaces btn-sm */
-    border-radius: 8px;
-    font-family: var(--font-ui);
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    outline: none;
+    width: 100%; min-height: 44px; background: transparent; color: var(--danger);
+    border: 1.5px solid var(--danger); border-radius: var(--r-control); font-weight: 600; cursor: pointer;
+}
+.islamic-btn-remove:hover { background: var(--danger); color: #fff; }
+
+/* Feedback */
+.toast {
+    position: fixed; inset-inline: 1rem; bottom: calc(88px + env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; max-width: 90vw;
+    background: var(--text-dark); color: #fff; padding: .75rem 1.25rem; border-radius: var(--r-control);
+    box-shadow: var(--shadow); z-index: 100; font-size: .95rem;
+}
+@media (min-width: 900px) { .toast { bottom: 1.5rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-    .islamic-btn-remove:hover,
-    .islamic-btn-remove:focus {
-        background-color: #ef4444;
-        color: var(--surface-white);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
-    }
+/* ---------- Auth ---------- */
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; background: var(--hero-bg); }
+.auth-card { width: 100%; max-width: 420px; background: var(--surface-white); border-radius: var(--r-card); padding: 2rem 1.5rem; box-shadow: var(--shadow); }
+.auth-card h1 { font-family: var(--font-arabic); font-size: 2rem; text-align: center; margin-bottom: .25rem; }
+.auth-sub { text-align: center; color: var(--text-muted); margin: 0 0 1.5rem; }
+.field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.field label { font-weight: 500; font-size: .95rem; }
+.field input { width: 100%; }
+.auth-card button[type=submit] { width: 100%; margin-top: .5rem; }
+.alert-error { background: #fdecea; color: #8c1d13; padding: .75rem 1rem; border-radius: var(--r-control); margin-bottom: 1rem; font-weight: 500; }
+.auth-foot { text-align: center; color: var(--text-muted); margin: 1.25rem 0 0; }
+.auth-top { position: fixed; inset-block-start: 1rem; inset-inline-end: 1rem; color: var(--on-hero); }
 
-.dev-by {
-    color: inherit;
-    text-decoration: none;
-}
+/* ---------- Adhkar reader ---------- */
+.reader { max-width: 640px; margin: 0 auto; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; padding: .35rem; background: var(--tint); border-radius: 99px; max-width: 560px; margin: 0 auto 1.75rem; }
+.seg button { min-height: 48px; border: 0; border-radius: 99px; background: transparent; color: var(--text-dark); font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.seg button[aria-pressed=true] { background: var(--surface-white); box-shadow: var(--shadow); color: var(--heading); font-weight: 600; }
+@media (max-width: 520px) { .seg { border-radius: 24px; } .seg button { flex-direction: column; gap: 0; font-size: .75rem; padding: .4rem 0; border-radius: 18px; } }
+.progress-meta { display: flex; justify-content: space-between; color: var(--text-muted); font-size: .9rem; margin-bottom: .5rem; }
+.progress { height: 8px; background: var(--tint); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--primary-main); border-radius: 99px; transition: width .4s; }
+.dhikr-card { margin-top: 1.25rem; padding: 1.75rem 1.5rem; }
+.dhikr-card .ar { font-family: var(--font-arabic); font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.1rem); line-height: 2.1; text-align: center; direction: rtl; margin: 1rem 0; color: var(--heading); }
+.dhikr-card .tr { color: var(--text-muted); text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem; margin: 0; }
+.repeat-chip { display: inline-block; background: var(--tint); color: var(--heading); padding: .3rem 1rem; border-radius: 99px; font: 700 1.1rem var(--font-arabic); }
+.counter-ring { --p: 0; width: 176px; height: 176px; border-radius: 50%; margin: 1.5rem auto .5rem; display: grid; place-items: center; background: conic-gradient(var(--primary-main) calc(var(--p) * 1%), var(--tint) 0); }
+.counter-ring .dhikr-counter-btn { margin: 0; width: 148px; height: 148px; border: 0; outline: 0; flex-direction: column; line-height: 1; }
+.counter-ring small { font-size: .8rem; font-weight: 400; opacity: .8; margin-top: .4rem; }
+.reader-nav { display: flex; gap: .75rem; margin-top: 1.5rem; }
+.reader-nav button { flex: 1; }
+.islamic-btn.btn-ghost { background: transparent; color: var(--heading); border: 1.5px solid var(--border-color); }
+.islamic-btn.btn-ghost:disabled { opacity: .35; cursor: default; }
+.modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0, 0, 0, .5); backdrop-filter: blur(4px); z-index: 200; opacity: 0; transition: opacity .3s; }
+.modal.show { opacity: 1; }
+.modal-card { background: var(--surface-white); border-radius: var(--r-card); padding: 2.5rem 3rem; text-align: center; transform: scale(.9); transition: transform .3s; }
+.modal.show .modal-card { transform: scale(1); }
+.modal-card h2 { font: 700 clamp(2.2rem, 8vw, 3.2rem) var(--font-arabic); margin: 0; }
+
+/* ---------- Profile, community, history, 404 ---------- */
+.narrow { max-width: 720px; margin-inline: auto; }
+.profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.profile-head h1 { margin: 0; font-size: 1.6rem; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--primary-main); color: var(--on-primary); display: grid; place-items: center; font: 600 1.6rem var(--font-ui); flex: none; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.stat { padding: 1.25rem; }
+.stat b { display: block; font-size: 2rem; font-weight: 600; color: var(--heading); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span, .muted { color: var(--text-muted); font-size: .9rem; }
+.friend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+.friend-card { border: 1px solid var(--border-color); border-radius: var(--r-control); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; background: var(--bg-cream); }
+.friend-card h3 { margin: 0; }
+.friend-stats { display: flex; justify-content: space-between; font-size: .9rem; color: var(--text-muted); }
+.friend-stats b { display: block; color: var(--heading); font-size: 1.3rem; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--border-color); }
+.row-between:last-child { border-bottom: 0; }
+.row-actions { display: flex; gap: .4rem; }
+.inline-form { display: flex; gap: .75rem; }
+.inline-form .islamic-textbox { flex: 1; min-width: 0; }
+.history-day h3 { font-size: .95rem; color: var(--text-muted); font-weight: 500; margin: 1.5rem 0 .25rem; }
+.history-day .row-between { justify-content: flex-start; font-family: var(--font-arabic); font-size: 1.25rem; }
+.check { color: var(--link); font: 700 1rem var(--font-ui); }
+.empty { text-align: center; color: var(--text-muted); padding: 2rem 1rem; }
+.err-page { display: grid; place-items: center; text-align: center; min-height: 60vh; }
+.err-page h1 { font: 700 clamp(5rem, 20vw, 9rem) var(--font-arabic); line-height: 1; margin: 0; color: var(--primary-main); }
+.btn-link { display: inline-flex; align-items: center; text-decoration: none; }

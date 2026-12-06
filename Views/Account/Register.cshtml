@@ -1,80 +1,50 @@
-﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<SharedResource> localizer
-
 @{
     Layout = null;
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name == "ar-EG";
 }
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Sign Up - Islamic Companion</title>
-
-    <!-- 2. You MUST manually include your CSS and Fonts since the layout is gone -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <div class="dashboard-header" style="padding-bottom: 2rem;">
-        <h1>@localizer["Welcome To the Islamic Companion"]</h1>
-        <button type="button" class="islamic-btn" onclick="toggleLanguage()">
-            <i class="bi bi-globe"></i> English / عربي
-        </button>
-    </div>
-<div style="max-width: 400px; margin: 4rem auto; padding: 2rem;" class="islamic-card">
-    <h2 style="text-align: center; color: var(--primary-dark); margin-bottom: 1.5rem;">@localizer["Create Account"]</h2>
+    <div class="auth-page">
+        <button type="button" class="lang-btn auth-top" onclick="setLanguage('@(isArabic ? "en-US" : "ar-EG")')">English / عربي</button>
+        <main class="auth-card">
+            <h1>🌙 @localizer["Create Account"]</h1>
+            <p class="auth-sub">@localizer["Welcome To the Islamic Companion"]</p>
 
-    @if (ViewBag.Error != null)
-    {
-        <div style="background-color: #fee2e2; color: #b91c1c; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;">
-            @localizer[(string)ViewBag.Error]
-        </div>
-    }
-
-    <form asp-action="Register" method="post">
-        <div style="margin-bottom: 1rem;">
-            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-weight: bold;">@localizer["Full Name"]</label>
-            <input type="text" name="displayName" required style="width: 100%; padding: 0.8rem; border: 1px solid #e5e7eb; border-radius: 8px;" placeholder="@localizer["e.g."] Ahmed Khaled" />
-        </div>
-
-        <div style="margin-bottom: 1rem;">
-            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-weight: bold;">@localizer["Username"]</label>
-            <input type="text" name="username" required style="width: 100%; padding: 0.8rem; border: 1px solid #e5e7eb; border-radius: 8px;" placeholder="@localizer["Choose a username"]" />
-        </div>
-
-        <div style="margin-bottom: 1.5rem;">
-            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-weight: bold;">@localizer["Password"]</label>
-            <input type="password" name="password" required style="width: 100%; padding: 0.8rem; border: 1px solid #e5e7eb; border-radius: 8px;" placeholder="@localizer["Create a password"]" />
-        </div>
-
-        <button type="submit" style="width: 100%; padding: 1rem; background-color: var(--accent-gold); color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer;">
-            @localizer["Sign Up"]
-        </button>
-    </form>
-
-    <div style="text-align: center; margin-top: 1.5rem;">
-        <p style="color: var(--text-muted);">
-            @localizer["Already have an account?"]
-            <a href="/Account/Login" style="color: var(--accent-gold); font-weight: bold; text-decoration: none;">@localizer["Log in here"]</a>
-        </p>
-    </div>
-</div>
-    <script>
-            function toggleLanguage() {
-                // 1. Check if the browser's cookie is currently set to Arabic
-                const isArabic = document.cookie.includes("c=ar-EG");
-
-                // 2. Set the official ASP.NET Core cookie to the opposite language (lasts 1 year)
-                if (isArabic) {
-                    document.cookie = ".AspNetCore.Culture=c=en-US|uic=en-US;path=/;max-age=31536000";
-                } else {
-                    document.cookie = ".AspNetCore.Culture=c=ar-EG|uic=ar-EG;path=/;max-age=31536000";
-                }
-
-                // 3. Reload the page instantly to apply the new language
-                location.reload();
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert-error" role="alert">@localizer[(string)ViewBag.Error]</div>
             }
-    </script>
+
+            <form asp-action="Register" method="post">
+                <div class="field">
+                    <label for="displayName">@localizer["Full Name"]</label>
+                    <input id="displayName" type="text" name="displayName" autocomplete="name" required placeholder="@localizer["e.g."] Ahmed Khaled" />
+                </div>
+                <div class="field">
+                    <label for="username">@localizer["Username"]</label>
+                    <input id="username" type="text" name="username" autocomplete="username" autocapitalize="none" required placeholder="@localizer["Choose a username"]" />
+                </div>
+                <div class="field">
+                    <label for="password">@localizer["Password"]</label>
+                    <input id="password" type="password" name="password" autocomplete="new-password" required placeholder="@localizer["Create a password"]" />
+                </div>
+                <button type="submit">@localizer["Sign Up"]</button>
+            </form>
+            <p class="auth-foot">@localizer["Already have an account?"] <a href="/Account/Login">@localizer["Log in here"]</a></p>
+        </main>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

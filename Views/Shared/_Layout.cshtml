@@ -1,133 +1,121 @@
-﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<SharedResource> localizer
-
+@{
+    var currentUsername = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    bool isSpecialUser = currentUsername == "besso";
+    var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name == "ar-EG";
+    var targetCulture = isArabic ? "en-US" : "ar-EG";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(string action) => string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="@(isSpecialUser ? "#FF8FAB" : "#0b2e25")" />
     <link rel="icon" type="image/png" sizes="16x16" href="~/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="~/icon-32x32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="~/icon-48x48.png">
     <link rel="shortcut icon" href="~/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png">
     <link rel="manifest" href="~/site.webmanifest">
-    <!-- Essential Open Graph Tags -->
     <meta property="og:title" content="Free Islamic Habits Tracker">
     <meta property="og:description" content="A simple daily islamic habits and routine tracker, like tasks and adhkar.">
     <meta property="og:image" content="https://islamic-companion.runasp.net/images/preview.png">
     <meta property="og:url" content="https://islamic-companion.runasp.net/">
     <meta property="og:type" content="website">
-    <meta name="keywords" content="habit tracker, adhkar, daily planner, routines, islamic companion. islamic">
-
+    <meta name="keywords" content="habit tracker, adhkar, daily planner, routines, islamic companion, islamic">
     <meta name="google-site-verification" content="VbCx6Zv4C3t4FPbjahzG1Fjp-1hGZPQa-hoYmw6jXNc" />
 
     <title>@ViewData["Title"] - Islamic Companion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @{
-        var currentUsername = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        bool isSpecialUser = currentUsername == "besso";
-    }
 
     @if (isSpecialUser)
     {
         <style>
-                :root {
-                    /* Overwriting the blue/pink with a dark theme example */
-                    /* The Pink & Magenta Foundation */
-                    --primary-dark: #E85D96; /* A deeper magenta-pink for active buttons/shadows */
-                    --primary-main: #FF8FAB; /* A cute, vibrant pastel pink for main elements */
-                    --primary-light: #FFE5EC; /* A soft cloud-pink for backgrounds or hover effects */
-                    /* The Baby Blue Accents (Keeping your var names!) */
-                    --accent-gold: #A2D2FF; /* The perfect modern baby blue */
-                    --accent-gold-hover: #8DBFF0; /* A slightly deeper baby blue when clicked/hovered */
-                    /* The Neutrals (Tinted slightly to match the vibe) */
-                    --bg-cream: #FCF9FA; /* A crisp, clean off-white with a microscopic hint of pink */
-                    --surface-white: #ffffff; /* Pure white for your cards */
-                    /* The Text (Switched from harsh slate to a softer navy-purple tint) */
-                    --text-dark: #2B2D42;
-                    --text-muted: #8D99AE;
-                    --border-color: #F4E6EB;
-                }
+            :root {
+                /* Pink and baby blue: your original palette, unchanged */
+                --primary-dark: #E85D96;
+                --primary-main: #FF8FAB;
+                --primary-light: #FFE5EC;
+                --accent-gold: #A2D2FF;
+                --accent-gold-hover: #8DBFF0;
+                --bg-cream: #FCF9FA;
+                --surface-white: #ffffff;
+                --text-dark: #2B2D42;
+                --text-muted: #6B7488;
+                --border-color: #F4E6EB;
+                /* Added so text on pink stays readable */
+                --on-primary: #2B2D42;
+                --on-hero: #2B2D42;
+                --heading: #2B2D42;
+                --link: #C2326F;
+                --tint: #FFE5EC;
+                --hero-bg: linear-gradient(165deg, #FF8FAB 0%, #A2D2FF 150%);
+                --nav-bg: #FFE5EC;
+                --on-nav: #2B2D42;
+                --nav-accent: #C2326F;
+            }
+            .sidebar-link:hover { background: rgba(232, 93, 150, .12); }
+            .sidebar-link.active { background: #fff; }
+            .mobile-header { border-bottom: 1px solid var(--border-color); }
         </style>
     }
 </head>
 <body>
-    <!-- Mobile Header -->
-    <div class="mobile-header">
-        <button id="sidebarToggle" class="menu-btn">☰</button>
+    <!-- Mobile top bar -->
+    <header class="mobile-header">
         <span class="mobile-brand">🌙 @localizer["Islamic Companion"]</span>
-    </div>
+        <button type="button" class="lang-btn" onclick="setLanguage('@targetCulture')">English / عربي</button>
+    </header>
 
-    <!-- Fixed Sidebar -->
+    <!-- Desktop sidebar -->
     <aside class="sidebar-nav" id="sidebar">
-        <div class="sidebar-brand">
-            <span>🌙</span> @localizer["Islamic Companion"]
-        </div>
-        <div class="islamic-card welcome-card" style="border-left: 6px solid var(--accent-gold); border-top: none; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 1.75rem 1.5rem; ">
+        <div class="sidebar-brand"><span aria-hidden="true">🌙</span> @localizer["Islamic Companion"]</div>
 
-            <!-- Optional Emoji or Icon -->
-            <div style="font-size: 1.5rem; line-height: 1;">
-                👋
-            </div>
+        <nav class="sidebar-links" aria-label="Main">
+            <a asp-controller="Home" asp-action="Index" class="sidebar-link @Active("Index")"><span class="icon" aria-hidden="true">🕌</span>@localizer["Dashboard"]</a>
+            <a asp-controller="Dhikr" asp-action="Adhkar" class="sidebar-link @Active("Adhkar")"><span class="icon" aria-hidden="true">📿</span>@localizer["Adhkar"]</a>
+            <a asp-controller="Home" asp-action="UserHistory" class="sidebar-link @Active("UserHistory")"><span class="icon" aria-hidden="true">📜</span>@localizer["History"]</a>
+            <a asp-controller="Friends" asp-action="Community" class="sidebar-link @Active("Community")"><span class="icon" aria-hidden="true">👥</span>@localizer["Community"]</a>
+            <a asp-controller="Account" asp-action="Profile" class="sidebar-link @Active("Profile")"><span class="icon" aria-hidden="true">👤</span>@localizer["Profile"]</a>
 
-            <!-- Text Content -->
-            <div style="color:var(--bg-cream)">
-                <h2 style="margin: 0; font-size: 1.2rem; color: var(--primary-dark); text-align:center;">
-                    @localizer["Welcome Back"], @User.Identity.Name!
-                </h2>
-            </div>
-        </div>
-        <hr style="border: none; border-top: 2px dashed var(--accent-gold); margin: 0 0 2rem 0; width:90%" />
+            <div class="sidebar-spacer"></div>
 
-        <nav class="sidebar-links">
-            @{
-                var isArabic = System.Globalization.CultureInfo.CurrentCulture.Name == "ar-EG";
-                var targetCulture = isArabic ? "en-US" : "ar-EG";
-            }
-            <button type="button" class="islamic-btn" onclick="setLanguage('@targetCulture')"> English / عربي </button>
-            <a asp-controller="Home" asp-action="Index" class="sidebar-link"><span class="icon">📊</span>@localizer["Dashboard"]</a>
-            <a asp-controller="Dhikr" asp-action="Adhkar" class="sidebar-link"><span class="icon">📿</span>@localizer["Adhkar"]</a>
-            <a asp-controller="Home" asp-action="UserHistory" class="sidebar-link"><span class="icon">📜</span>@localizer["History"]</a>
-            <a asp-controller="Friends" asp-action="Community" class="sidebar-link"><span class="icon">👥</span>@localizer["Community"]</a>
-            <a asp-controller="Account" asp-action="Profile" class="sidebar-link"><span class="icon">👤</span>@localizer["Profile"]</a>
-
-            <hr style="border: none; border-top: 2px dashed var(--accent-gold); margin: 2rem 0 2rem 0; width:90%" />
-
-            <!-- Check if the user is logged in -->
             @if (User.Identity.IsAuthenticated)
             {
-                <div>
-                    <a asp-controller="Account" asp-action="Logout" class="sidebar-link" style="color: #fca5a5 !important;">
-                        <span class="icon">🚪</span> @localizer["Logout"]
-                    </a>
-                </div>
+                <div class="sidebar-user">@localizer["Welcome Back"]<strong>@User.Identity.Name</strong></div>
+                <a asp-controller="Account" asp-action="Logout" class="sidebar-link"><span class="icon" aria-hidden="true">🚪</span>@localizer["Logout"]</a>
             }
             else
             {
-                <div>
-                    <a asp-controller="Account" asp-action="Login" class="sidebar-link">
-                        <span class="icon">🔑</span> @localizer["Login"]
-                    </a>
-                </div>
+                <a asp-controller="Account" asp-action="Login" class="sidebar-link"><span class="icon" aria-hidden="true">🔑</span>@localizer["Login"]</a>
             }
-
-            <!-- Developed By Section -->
-            <div class="sidebar-footer" style="text-align: center;">
-                @localizer["Developed By"] <br /><strong style="color: var(--accent-gold); font-weight: 700;">🔗 <a class="dev-by" href="https://mazen-thobian.tech" target="_blank">Mazen Thobian</a></strong>
-            </div>
-
+            <div style="text-align:center; padding-top:.5rem;"><button type="button" class="lang-btn" onclick="setLanguage('@targetCulture')">English / عربي</button></div>
         </nav>
+
+        <div class="sidebar-footer">@localizer["Developed By"] <a class="dev-by" href="https://mazen-thobian.tech" target="_blank" rel="noopener">Mazen Thobian</a></div>
     </aside>
 
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-
-    <!-- The strict wrapper that prevents overlap -->
     <div class="app-wrapper">
         <main role="main">
             @RenderBody()
         </main>
     </div>
+
+    <!-- Mobile bottom tab bar -->
+    <nav class="tabbar" aria-label="Main">
+        <a asp-controller="Home" asp-action="Index" class="@Active("Index")"><span class="icon" aria-hidden="true">🕌</span>@localizer["Dashboard"]</a>
+        <a asp-controller="Dhikr" asp-action="Adhkar" class="@Active("Adhkar")"><span class="icon" aria-hidden="true">📿</span>@localizer["Adhkar"]</a>
+        <a asp-controller="Home" asp-action="UserHistory" class="@Active("UserHistory")"><span class="icon" aria-hidden="true">📜</span>@localizer["History"]</a>
+        <a asp-controller="Friends" asp-action="Community" class="@Active("Community")"><span class="icon" aria-hidden="true">👥</span>@localizer["Community"]</a>
+        <a asp-controller="Account" asp-action="Profile" class="@Active("Profile")"><span class="icon" aria-hidden="true">👤</span>@localizer["Profile"]</a>
+    </nav>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

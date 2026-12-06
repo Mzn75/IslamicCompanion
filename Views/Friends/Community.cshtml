@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<SharedResource> localizer
 
 @model IEnumerable<IslamicCompanion.Models.Friendship>
@@ -7,152 +7,82 @@
     var currentUserId = ViewBag.CurrentUserId;
     var pendingRequests = ViewBag.PendingRequests as IEnumerable<IslamicCompanion.Models.Friendship>;
 }
+<div class="page-head"><h1>@localizer["Community"]</h1></div>
 
-<div style="max-width: 600px; margin: 0 auto; padding: 2rem;">
-    <h2 class="mb-4 text-center">@localizer["Community"]</h2>
-
-    <div class="row">
-
-        <!-- LEFT COLUMN: Add Friend & Pending Requests -->
-        <div class="col-md-5 mb-4">
-
-            <!-- Add Friend Box using your islamic-card -->
-            <div class="islamic-card" style="padding: 1.5rem; margin-top: 1rem;">
-                <h3 style="margin: 0; margin-bottom: 1rem;">Add a Friend</h3>
-                <form asp-action="SendRequest" method="post">
-                    <div class="islamic-input-wrapper">
-                        <div style="display:flex; gap: 1rem; align-items:stretch;">
-                            <input type="text" name="targetUsername" class="islamic-textbox" placeholder="@localizer["Enter username"]..." required />
-                            <button type="submit" class="islamic-btn" style="background-color: var(--primary-main);">@localizer["Send"]</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Pending Requests Box using your islamic-card -->
-            @if (pendingRequests != null && pendingRequests.Any())
-            {
-                <div class="islamic-card" style="padding: 1.5rem; margin-top: 1rem;">
-                    <h3 style="margin: 0; margin-bottom: 1rem;">@localizer["Pending Requests"]</h3>
-
-                    @foreach (var request in pendingRequests)
-                    {
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
-                            <div>
-                                <strong style="font-size: 1.2rem;">@request.Requester.DisplayName</strong><br />
-                                <span style="color: var(--accent-gold);">Username: <span style="color: #1E293B">@request.Requester.Username</span></span>
-                            </div>
-                            <div style="display:flex; flex-direction:row; gap:5px;">
-                                <form asp-controller="Friends" asp-action="AcceptRequest" method="post">
-                                    <input type="hidden" name="friendshipId" value="@request.Id" />
-                                    <button type="submit" class="islamic-action-btn btn-accept" title="@localizer["Accept Request"]">✓</button>
-                                </form>
-
-                                <form asp-controller="Friends" asp-action="RemoveFriend" method="post">
-                                    <input type="hidden" name="friendshipId" value="@request.Id" />
-                                    <button type="submit" class="islamic-action-btn btn-decline" title="@localizer["Decline Request"]">✕</button>
-                                </form>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-
-        <!-- RIGHT COLUMN: Friends Dashboard -->
-        <div class="col-md-7 mb-4">
-
-            <div class="islamic-card" style="padding: 1.5rem; margin-top: 1rem; height: 100%;">
-                <h1 style="margin: 0; margin-bottom: 1.5rem; text-align: center;">@localizer["My Friends"]</h1>
-
-                @if (!Model.Any())
+<div class="dashboard-layout">
+    <section class="islamic-card">
+        <h2 class="card-title">@localizer["My Friends"]</h2>
+        @if (!Model.Any())
+        {
+            <p class="empty">@localizer["You haven't added any friends yet. Search for a username to start building your community!"]</p>
+        }
+        else
+        {
+            <div class="friend-grid">
+                @foreach (var friendship in Model)
                 {
-                    <p style="font-size: 1.2rem; color: var(--accent-gold); text-align:center; margin-top: 2rem;">
-                        @localizer["You haven't added any friends yet. Search for a username to start building your community!"]
-                    </p>
-                }
-                else
-                {
-                    <div class="row row-cols-1 row-cols-md-2 g-4">
-                        @foreach (var friendship in Model)
-                        {
-                            var friend = (friendship.RequesterId.ToString() == currentUserId.ToString())
-                                ? friendship.Receiver
-                                : friendship.Requester;
-
-                            <div class="col">
-                                <!-- Individual Friend Card applying your exact styles -->
-                                <div class="islamic-card" style="padding: 1.5rem; background-color: #f8fafc; border: 1px solid #e2e8f0;">
-
-                                    <h2 style="margin: 0; text-align: center; color:var(--accent-gold)">@friend.DisplayName</h2>
-
-                                    <hr style="opacity: 0.5;" />
-
-                                    <!-- Streak -->
-                                    <h3 style="margin: 0; text-align: center; font-size: 1.1rem;">@localizer["Current Streak"]:</h3>
-                                    <p style="font-size: 2rem; color: #f59e0b; font-weight: bold; text-align:center; margin-bottom: 15px;">
-                                        @friend.CurrentStreak @localizer["days"] 🔥
-                                    </p>
-
-                                    <hr style="opacity: 0.3;" />
-
-                                    <!-- Total Done Tasks -->
-                                    <h3 style="margin: 0; text-align: center; font-size: 1.1rem;">@localizer["Total Done Tasks"]:</h3>
-                                    <p style="font-size: 1.5rem; color: var(--primary-main); text-align:center; margin-bottom: 1.5rem;">
-                                        @friend.TotalDoneTasks
-                                    </p>
-
-                                    <form asp-action="RemoveFriend" method="post">
-                                        <input type="hidden" name="friendshipId" value="@friendship.Id" />
-                                        <button type="submit" class="islamic-btn-remove" onclick="return confirm('@localizer["Are you sure you want to remove"] @friend.DisplayName?');">
-                                            @localizer["Remove Friend"]
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        }
-                    </div>
+                    var friend = (friendship.RequesterId.ToString() == currentUserId.ToString()) ? friendship.Receiver : friendship.Requester;
+                    <article class="friend-card">
+                        <h3>@friend.DisplayName</h3>
+                        <div class="friend-stats">
+                            <span><b>🔥 @friend.CurrentStreak</b>@localizer["days"]</span>
+                            <span><b>@friend.TotalDoneTasks</b>@localizer["Total Done Tasks"]</span>
+                        </div>
+                        <form asp-action="RemoveFriend" method="post">
+                            <input type="hidden" name="friendshipId" value="@friendship.Id" />
+                            <button type="submit" class="islamic-btn-remove" onclick="return confirm('@localizer["Are you sure you want to remove"] @friend.DisplayName?');">@localizer["Remove Friend"]</button>
+                        </form>
+                    </article>
                 }
             </div>
+        }
+    </section>
 
-        </div>
+    <div class="sidebar">
+        <section class="islamic-card">
+            <h2 class="card-title">@localizer["Add a Friend"]</h2>
+            <form asp-action="SendRequest" method="post" class="inline-form">
+                <input type="text" name="targetUsername" class="islamic-textbox" autocapitalize="none" aria-label="@localizer["Enter username"]" placeholder="@localizer["Enter username"]" required />
+                <button type="submit" class="islamic-btn">@localizer["Send"]</button>
+            </form>
+        </section>
+
+        @if (pendingRequests != null && pendingRequests.Any())
+        {
+            <section class="islamic-card">
+                <h2 class="card-title">@localizer["Pending Requests"]</h2>
+                @foreach (var request in pendingRequests)
+                {
+                    <div class="row-between">
+                        <div><strong>@request.Requester.DisplayName</strong><br /><span class="muted">@@@request.Requester.Username</span></div>
+                        <div class="row-actions">
+                            <form asp-controller="Friends" asp-action="AcceptRequest" method="post">
+                                <input type="hidden" name="friendshipId" value="@request.Id" />
+                                <button type="submit" class="islamic-action-btn btn-accept" title="@localizer["Accept Request"]" aria-label="@localizer["Accept Request"]">✓</button>
+                            </form>
+                            <form asp-controller="Friends" asp-action="RemoveFriend" method="post">
+                                <input type="hidden" name="friendshipId" value="@request.Id" />
+                                <button type="submit" class="islamic-action-btn btn-decline" title="@localizer["Decline Request"]" aria-label="@localizer["Decline Request"]">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </section>
+        }
     </div>
 </div>
-<!-- Pull in SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        // Fire Success Alert
-        @if (TempData["Success"] != null)
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            @if (TempData["Success"] != null)
             {
-                <text>
-                        Swal.fire({
-                            title: 'Success!',
-                        text: '@(TempData["Success"] != null ? Html.Raw(localizer[(string)TempData["Success"]].Value) : "")',
-                        icon: 'success',
-                        confirmButtonColor: '#185a44',
-                        background: '#f9f7f2',
-                        color: '#1e293b'
-                        });
-                </text>
-        }
-
-            // Fire Error Alert
+                <text>IC.toast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(localizer[(string)TempData["Success"]].Value)));</text>
+            }
             @if (TempData["Error"] != null)
             {
-                <text>
-                        Swal.fire({
-                            title: 'Wait a second...',
-                        text: '@(TempData["Error"] != null ? Html.Raw(localizer[(string)TempData["Error"]].Value) : "")',
-                        icon: 'error',
-                        confirmButtonColor: '#185a44',
-                        background: '#f9f7f2',
-                        color: '#1e293b'
-                        });
-                </text>
-        }
-
+                <text>IC.toast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(localizer[(string)TempData["Error"]].Value)));</text>
+            }
         });
-</script>
+    </script>
+}

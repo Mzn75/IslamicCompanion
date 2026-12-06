@@ -1,215 +1,125 @@
-﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<SharedResource> localizer
 
 @model IslamicCompanion.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
-
-    @if (Model.NeedsLocation)
-    {
-        <!-- The JS file is looking for this exact ID -->
-        <div id="location-loader" class="islamic-card" style="text-align: center; padding: 4rem; margin-top: 2rem;">
-            <h2 style="color: var(--primary-dark);">📍 Locating You...</h2>
-            <p>@localizer["Please allow location access so we can provide accurate prayer times for your exact city."]</p>
-        </div>
-    }
-    else
-    {
-        <div class="dashboard-header">
-            <h1>@localizer["Islamic Companion"]</h1>
-            <div class="hijri-badge">📅 @Model.HijriDate</div>
-        </div>
-
-        <div class="dashboard-layout">
-
-            <!-- LEFT SIDE: Main Focus Items -->
-            <div class="main-column">
-
-                <!-- 1. Next Prayer Spotlight Card -->
-                <div class="islamic-card next-prayer-card">
-                    <div class="card-title">⏳ @localizer["Upcoming Prayer"]</div>
-                    <div class="next-prayer-name">@localizer[Model.NextPrayerName]</div>
-                    <div class="next-prayer-time">
-                        @Model.NextPrayerTime.ToString(@"hh\:mm")
-                    </div>
-                    <p style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.85;">
-                        ( <bdi>@(Model.RemainingTime.Hours) @localizer["h"]</bdi> : <bdi>@(Model.RemainingTime.Minutes) @localizer["m"]</bdi> ) @localizer["remaining"]
-                    </p>
-                </div>
-
-                <!-- 2. Verse of the Day -->
-                <div class="islamic-card">
-                    <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
-                        <span>📖 @localizer["Verse of the Day"]</span>
-                        <button class="counter-reset" onclick="loadNewVerse()" style="margin: 0; padding: 0.3rem 0.8rem;">
-                            🔄 @localizer["Another Verse"]
-                        </button>
-                    </div>
-
-                    <!-- Added IDs to these divs so JS can update them -->
-                    <div class="arabic-text" id="verse-arabic">
-                        @Model.DailyVerse.ArabicText
-                    </div>
-                    <div class="verse-ref" id="verse-ref">
-                        [@Model.DailyVerse.SurahNumber:@Model.DailyVerse.AyahNumber]— @Model.DailyVerse.SurahName ( سورة @Model.DailyVerse.SurahNameArabic )
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- RIGHT SIDE: Utilities and Schedules -->
-            <div class="sidebar">
-
-                <!-- 3. Daily Prayer Timings -->
-                <div class="islamic-card">
-                    <div class="card-title">🕌 Prayer Times</div>
-                    <div class="prayer-list">
-                        <div class="prayer-row @(Model.NextPrayerName == "Fajr" ? "active" : "")">
-                            <span>@localizer["Fajr"]</span>
-                            <span>@Model.TodayPrayers.Fajr.ToString(@"hh\:mm")</span>
-                        </div>
-                        <div class="prayer-row">
-                            <span>@localizer["Sunrise"]</span>
-                            <span>@Model.TodayPrayers.Sunrise.ToString(@"hh\:mm")</span>
-                        </div>
-                        <div class="prayer-row @(Model.NextPrayerName == "Dhuhr" ? "active" : "")">
-                            <span>@localizer["Dhuhr"]</span>
-                            <span>@Model.TodayPrayers.Dhuhr.ToString(@"hh\:mm")</span>
-                        </div>
-                        <div class="prayer-row @(Model.NextPrayerName == "Asr" ? "active" : "")">
-                            <span>@localizer["Asr"]</span>
-                            <span>@Model.TodayPrayers.Asr.ToString(@"hh\:mm")</span>
-                        </div>
-                        <div class="prayer-row @(Model.NextPrayerName == "Maghrib" ? "active" : "")">
-                            <span>@localizer["Maghrib"]</span>
-                            <span>@Model.TodayPrayers.Maghrib.ToString(@"hh\:mm")</span>
-                        </div>
-                        <div class="prayer-row @(Model.NextPrayerName == "Isha" ? "active" : "")">
-                            <span>@localizer["Isha"]</span>
-                            <span>@Model.TodayPrayers.Isha.ToString(@"hh\:mm")</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="islamic-card">
-                    <h3 style="color: var(--primary-dark); margin-bottom: 1rem; border-bottom: 2px solid var(--accent-gold); padding-bottom: 0.5rem;">
-                        @localizer["Daily Tasks"]
-                    </h3>
-
-                    <ul class="arabic-text" style="list-style-type: none; padding: 0; margin: 0;">
-                        @foreach (var task in Model.DailyTasks)
-                        {
-                            <li style="padding: 10px 0; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center;">
-                                @{
-                                    if (task.IsCompleted)
-                                    {
-                                        <input type="checkbox" id="task_@task.TaskId" checked style="accent-color: var(--primary-main); width: 22px; height: 22px; margin-right: 15px; cursor: pointer;" onchange="updateTask(this, @task.TaskId, '@task.TaskName')" />
-                                        <label for="@task.TaskId" style="cursor: pointer; font-size: 1.1rem; color: #374151; margin: 0; padding-right:20px;">
-                                            @task.TaskName
-                                        </label>
-                                    }
-                                    else
-                                    {
-                                        <input type="checkbox" id="task_@task.TaskId" style="accent-color: var(--primary-main); width: 22px; height: 22px; margin-right: 15px; cursor: pointer;" onchange="updateTask(this, @task.TaskId, '@task.TaskName')" />
-                                        <label for="@task.TaskId" style="cursor: pointer; font-size: 1.1rem; color: #374151; margin: 0; padding-right:20px;">
-                                            @task.TaskName
-                                        </label>
-                                    }
-                                }
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </div>
-        @section Scripts {
-            <script>
-    // 1. Daily Verse Loader
-        async function loadNewVerse() {
-            document.getElementById('verse-arabic').innerText = '⏳ @localizer["Loading..."]';
-            document.getElementById('verse-ref').innerText = '';
-
-            try {
-                const response = await fetch('/Home/GetRandomVerse');
-                const verse = await response.json();
-
-                document.getElementById('verse-arabic').innerText = verse.arabicText;
-                document.getElementById('verse-ref').innerText = `— ${verse.surahName} (${verse.surahNameArabic}) [${verse.surahNumber}:${verse.ayahNumber}]`;
-            } catch (error) {
-                document.getElementById('verse-arabic').innerText = '@localizer["Failed to load verse. Please try again."]';
-            }
-        }
-
-        // 2. Silent Background Save (Cleaned Up)
-        function updateTask(checkboxElement, taskId, taskName) {
-            fetch('/Home/ToggleDailyTask', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    TaskId: taskId,
-                    TaskName: taskName,
-                    IsCompleted: checkboxElement.checked
-                })
-            })
-            .then(response => {
-                if (!response.ok) {
-                    alert('@localizer["Failed to save task to server."]');
-                    checkboxElement.checked = !checkboxElement.checked;
-                }
-            })
-            .catch(() => {
-                alert('@localizer["Network error. Could not save task."]');
-                checkboxElement.checked = !checkboxElement.checked;
-            });
-        }
-
-                function syncLocationSilently() {
-                    // 1. Check if we already synced this session to prevent server spam
-                    if (sessionStorage.getItem('locationSynced')) {
-                        return; // We already updated the cookies on this visit, so stop here.
-                    }
-
-                    // 2. Get the timezone from the browser
-                    const currentZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-                    // 3. Try to get the user's GPS coordinates
-                    if (navigator.geolocation) {
-                        navigator.geolocation.getCurrentPosition(function(position) {
-                            const userLat = position.coords.latitude;
-                            const userLng = position.coords.longitude;
-
-                            // 4. Send everything to your ASP.NET Core Controller
-                            // IMPORTANT: Change 'Home' to whatever your controller is named!
-                            fetch('/Home/SilentlyUpdateLocation', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                },
-                                body: JSON.stringify({
-                                    timeZone: currentZone,
-                                    lat: userLat,
-                                    lng: userLng
-                                })
-                            })
-                                .then(response => {
-                                    if (response.ok) {
-                                        console.log("Location and timezone safely baked into cookies.");
-                                        // Drop a flag so we don't spam the server on the next page load
-                                        sessionStorage.setItem('locationSynced', 'true');
-                                    }
-                                })
-                                .catch(error => console.error("Error syncing location:", error));
-
-                        }, function(error) {
-                            console.warn("Could not get GPS coordinates. User might have blocked it.");
-                        });
-                    }
-                }
-
-                // 5. Run the function automatically as soon as the page loads
-                document.addEventListener("DOMContentLoaded", syncLocationSilently);
-</script>
-        }
-    }
+    string Row(string name, TimeSpan time, bool minor = false) =>
+        $"<li class=\"prayer-row {(minor ? "minor" : "")} {(!minor && Model.NextPrayerName == name ? "active" : "")}\"><span>{localizer[name].Value}</span><span>{time.ToString(@"hh\:mm")}</span></li>";
 }
 
+@if (Model.NeedsLocation)
+{
+    @* site.js looks for this exact ID *@
+    <div id="location-loader" class="islamic-card state-card">
+        <h2>📍 @localizer["Locating You..."]</h2>
+        <p>@localizer["Please allow location access so we can provide accurate prayer times for your exact city."]</p>
+    </div>
+}
+else
+{
+    <div class="page-head">
+        <h1>@localizer["Welcome Back"], @User.Identity.Name</h1>
+        <span class="hijri-badge">📅 @Model.HijriDate</span>
+    </div>
+
+    <div class="dashboard-layout">
+        <div class="main-column">
+
+            <section class="islamic-card next-prayer-card" aria-live="polite">
+                <h2 class="card-title">@localizer["Upcoming Prayer"]</h2>
+                <div class="next-prayer-name">@localizer[Model.NextPrayerName]</div>
+                <div class="next-prayer-time">@Model.NextPrayerTime.ToString(@"hh\:mm")</div>
+                <span class="next-prayer-remaining">
+                    <bdi>@Model.RemainingTime.Hours @localizer["h"]</bdi> <bdi>@Model.RemainingTime.Minutes @localizer["m"]</bdi> @localizer["remaining"]
+                </span>
+            </section>
+
+            <section class="islamic-card">
+                <h2 class="card-title">
+                    <span>@localizer["Verse of the Day"]</span>
+                    <button type="button" class="counter-reset" onclick="loadNewVerse()">🔄 @localizer["Another Verse"]</button>
+                </h2>
+                <div class="arabic-text" id="verse-arabic" lang="ar">@Model.DailyVerse.ArabicText</div>
+                <div class="verse-ref" id="verse-ref">
+                    @Model.DailyVerse.SurahName (سورة @Model.DailyVerse.SurahNameArabic) · [@Model.DailyVerse.SurahNumber:@Model.DailyVerse.AyahNumber]
+                </div>
+            </section>
+        </div>
+
+        <div class="sidebar">
+            <section class="islamic-card">
+                <h2 class="card-title">@localizer["Prayer Times"]</h2>
+                <ul class="prayer-list">
+                    @Html.Raw(Row("Fajr", Model.TodayPrayers.Fajr))
+                    @Html.Raw(Row("Sunrise", Model.TodayPrayers.Sunrise, true))
+                    @Html.Raw(Row("Dhuhr", Model.TodayPrayers.Dhuhr))
+                    @Html.Raw(Row("Asr", Model.TodayPrayers.Asr))
+                    @Html.Raw(Row("Maghrib", Model.TodayPrayers.Maghrib))
+                    @Html.Raw(Row("Isha", Model.TodayPrayers.Isha))
+                </ul>
+            </section>
+
+            <section class="islamic-card">
+                <h2 class="card-title">@localizer["Daily Tasks"]</h2>
+                <ul class="task-list">
+                    @foreach (var task in Model.DailyTasks)
+                    {
+                        <li class="task-item">
+                            <input type="checkbox" id="task_@task.TaskId" checked="@task.IsCompleted"
+                                   onchange="updateTask(this, @task.TaskId, '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(task.TaskName))')" />
+                            <label for="task_@task.TaskId">@task.TaskName</label>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (!Model.NeedsLocation)
+    {
+        <script>
+            async function loadNewVerse() {
+                const arabic = document.getElementById('verse-arabic');
+                const ref = document.getElementById('verse-ref');
+                arabic.style.opacity = '.4';
+                try {
+                    const response = await fetch('/Home/GetRandomVerse');
+                    if (!response.ok) throw new Error();
+                    const verse = await response.json();
+                    arabic.innerText = verse.arabicText;
+                    ref.innerText = `${verse.surahName} (سورة ${verse.surahNameArabic}) · [${verse.surahNumber}:${verse.ayahNumber}]`;
+                } catch (e) {
+                    IC.toast('@Html.Raw(localizer["Failed to load verse. Please try again."].Value)');
+                }
+                arabic.style.opacity = '1';
+            }
+
+            function updateTask(box, taskId, taskName) {
+                const undo = () => { box.checked = !box.checked; };
+                fetch('/Home/ToggleDailyTask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ TaskId: taskId, TaskName: taskName, IsCompleted: box.checked })
+                })
+                .then(r => { if (!r.ok) { undo(); IC.toast('@Html.Raw(localizer["Failed to save task to server."].Value)'); } })
+                .catch(() => { undo(); IC.toast('@Html.Raw(localizer["Network error. Could not save task."].Value)'); });
+            }
+
+            function syncLocationSilently() {
+                if (sessionStorage.getItem('locationSynced') || !navigator.geolocation) return;
+                const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                navigator.geolocation.getCurrentPosition(pos => {
+                    fetch('/Home/SilentlyUpdateLocation', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ timeZone, lat: pos.coords.latitude, lng: pos.coords.longitude })
+                    }).then(r => { if (r.ok) sessionStorage.setItem('locationSynced', 'true'); });
+                }, () => {});
+            }
+            document.addEventListener('DOMContentLoaded', syncLocationSilently);
+        </script>
+    }
+}

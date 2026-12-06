@@ -88,3 +88,14 @@ function setLanguage(culture) {
     // Reload the page instantly
     location.reload();
 }
+/// In-app toast (replaces alert() so failures don't block the page)
+window.IC = {
+    toast(message) {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.setAttribute("role", "status");
+        el.textContent = message;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+    }
+};
